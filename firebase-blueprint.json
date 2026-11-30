@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated shopkeeper Google account metadata for optional cloud backup.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address.",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the shopkeeper.",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "EncryptedBackup": {
+      "title": "EncryptedBackup",
+      "description": "User-controlled, client-side AES-GCM encrypted snapshot of local IndexedDB shop records.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the backup owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "shopName": {
+          "type": "string",
+          "description": "Plaintext shop name label for identifying the backup.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "salt": {
+          "type": "string",
+          "description": "Base64 PBKDF2 salt used for client-side key derivation.",
+          "minLength": 12,
+          "maxLength": 128
+        },
+        "iv": {
+          "type": "string",
+          "description": "Base64 AES-GCM initialization vector.",
+          "minLength": 12,
+          "maxLength": 128
+        },
+        "ciphertext": {
+          "type": "string",
+          "description": "Base64 AES-GCM encrypted shop ledger payload.",
+          "minLength": 16,
+          "maxLength": 800000
+        },
+        "recordSummary": {
+          "type": "string",
+          "description": "Human-readable count summary (e.g. 12 bills · 14 products).",
+          "maxLength": 160
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Backup schema version."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when backup was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when backup was last updated."
+        }
+      },
+      "required": ["ownerId", "shopName", "salt", "iv", "ciphertext", "schemaVersion", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account profile isolated by owner UID."
+    },
+    "/users/{userId}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/EncryptedBackup" },
+      "description": "Client-side encrypted shop backups belonging exclusively to userId."
+    }
+  }
+}

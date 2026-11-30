@@ -1,0 +1,6 @@
+{
+  "name": "BOL-BAHI",
+  "description": "Voice-first, offline-first AI operating system for Indian small shops — billing, digital udhaar, inventory, wholesale intelligence, and business analytics.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
